@@ -1,10 +1,5 @@
 
 #include "display.h"
-#include "vector.h"
-
-const int N_POINTS = 9*9*9;//cubo de 9 x 9 x 9
-vec3_t cube_points[N_POINTS]; 
-vec2_t projected_points[N_POINTS];
 bool is_running = false;
 
 // se inicializa la ventana de sdl y se chequean si hay errores
@@ -14,22 +9,7 @@ bool is_running = false;
 void setup(){
     color_buffer = (uint32_t*) malloc(sizeof(uint32_t)* window_width*window_height);
 
-    color_buffer_texture = SDL_CreateTexture(
-        renderer,
-        SDL_PIXELFORMAT_ARGB8888,
-        SDL_TEXTUREACCESS_STREAMING, 
-        window_width, 
-        window_height
-    );
-    //
-    for (float x = -1; x >= 1; x +=0.25) {
-        for(float y = -1; y <= 1; y += 0.25){
-            for(float z = -1; z <= 1; z += 0.25){
-                vec3_t new_point = {.x = x, .y = y, .z = z};
-                cube_points[points_count++] = new_point;
-            }
-        }
-    }
+    color_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
 }
 //evalua si se apreta la letra escape, si si, se cierra
 void process_input(void){
@@ -49,47 +29,19 @@ void process_input(void){
 }
 // la funcion render coor buffer toma loz pixeles en el buffer de colores y los subre a una textura sdl en la que luego se van 
 // a mostrar en pantalla
-//proyeccion de vectores en r3 a r2
-vec2_t project(vec3_t point){
-    vec2_t projected_point ={
-        .x = point.x,
-        .y = point.y
-    }
-}
 
 
 void update(void){
-    for(int i = 0; i < N_POINTS; i++){
-        vec3_t point = cube_points[i];
-        
-        //proyecta punto actual
-        vec2_t projected_point = project(point);
-        //guarda el vector 2d en la lista de puntos
-        projected_points[i] = projected_point;
-    }
-
 }
 
 
 void render(void){
-    //SDL_SetRenderDrawColor(renderer, 100,100,100,100);
-    //SDL_RenderClear(renderer);
-    //draw_rectangle(500,200,200,350,0xFFFFFF);
-    draw_grid(0x00F0F0F0);
-    //draw_pixel(30,40,0xFFF0F0F0);
-    //loop all projected points and render them
-    for(int i = 0; i < N_POINTS; i++){
-        vec2_t projected_point = projected_points[i];
-        draw_rect(
-            projected_point.x,
-            projected_point.y,
-            4,
-            4,
-            0xFFFFFF00
-        );
-    }
+    SDL_SetRenderDrawColor(renderer, 100,100,100,100);
+    SDL_RenderClear(renderer);
     render_color_buffer();
-    clear_color_buffer(0xFFFFFFFF);
+    //clear_color_buffer(0xFFFFFFFF);
+    draw_rectangle(500,200,200,350,0xFFFFFF);
+    //draw_grid(0x00F0F0F0);
     SDL_RenderPresent(renderer);
 
 
