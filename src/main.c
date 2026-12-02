@@ -8,8 +8,9 @@
 vec3_t cube_points[N_POINTS]; //cubo de 9*9*9
 vec2_t projected_points[N_POINTS];
 bool is_running = false;
-float fov_factor = 120;
-
+float fov_factor = 200;
+vec3_t camera_position = { .x = 0, .y = 0, .z = -5};
+vec3_t cube_rotation = { .x = 0, .y = 0, .z = 0};
 
 // se inicializa la ventana de sdl y se chequean si hay errores
 
@@ -52,8 +53,8 @@ void process_input(void){
 // recibe un vector de tres dimensiones y devuelve un vector de dos, proyeccion ortografica
 vec2_t project(vec3_t point){
     vec2_t projected_point = {
-        .x = fov_factor * point.x,
-        .y = fov_factor * point.y,
+        .x = fov_factor * point.x / (.5 * point.z),
+        .y = fov_factor * point.y / (.5 * point.z),
     };
     return projected_point;
 } 
@@ -62,11 +63,20 @@ vec2_t project(vec3_t point){
 
 
 void update(void){
+    cube_rotation.x += .01;
+    cube_rotation.y += .01;
+    cube_rotation.z += .01;
     for (int i = 0; i < N_POINTS; i++){
-
+        
         vec3_t point = cube_points[i];
+
+        vec3_t transformed_point = vec3_rotate_x(point, cube_rotation.x);
+        transformed_point = vec3_rotate_y(transformed_point, cube_rotation.y);
+        transformed_point = vec3_rotate_z(transformed_point, cube_rotation.z);
+        //move the points away from the camera
+        transformed_point.z -= camera_position.z;
         //project the current point
-        vec2_t projected_point = project(point);
+        vec2_t projected_point = project(transformed_point);
         //save the projected 2D vector in the array projected points
         projected_points[i] = projected_point;
     }
