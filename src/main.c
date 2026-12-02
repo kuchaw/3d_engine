@@ -4,14 +4,12 @@
 #include <SDL2/SDL.h>
 #include "display.h"
 #include "vector.h"
-#define N_POINTS (9 * 9 * 9)
-vec3_t cube_points[N_POINTS]; //cubo de 9*9*9
-vec2_t projected_points[N_POINTS];
+
 bool is_running = false;
 float fov_factor = 200;
 vec3_t camera_position = { .x = 0, .y = 0, .z = -5};
 vec3_t cube_rotation = { .x = 0, .y = 0, .z = 0};
-
+int previous_frame_time = 0;
 // se inicializa la ventana de sdl y se chequean si hay errores
 
 // el color buffer define un espacio de memoria en el que se van a guardar los datos de los colores de los pixeles
@@ -20,16 +18,6 @@ void setup(void){
     color_buffer = (uint32_t*) malloc(sizeof(uint32_t)* window_width*window_height);
 
     color_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
-   
-    int point_count = 0;
-    for (float x = -1; x <= 1; x += 0.25){
-        for (float y = -1; y <= 1; y += 0.25){
-            for (float z = -1; z <= 1; z += 0.25){
-                vec3_t new_point = { .x = x, .y = y, .z = z};
-                cube_points[point_count++] = new_point;
-            }
-        }
-    }
 }
 
 
@@ -61,8 +49,15 @@ vec2_t project(vec3_t point){
 // la funcion render coor buffer toma loz pixeles en el buffer de colores y los subre a una textura sdl en la que luego se van 
 // a mostrar en pantalla
 
-
 void update(void){
+    //define el tiempo del delay, time_to_wait es 
+    int time_to_wait = FRAME_TARGET_TIME - (SDL_GetTicks() - previous_frame_time);
+    
+    if (time_to_wait > 0 && time_to_wait <= FRAME_TARGET_TIME){
+        SDL_Delay(time_to_wait);
+    }
+    previous_frame_time = SDL_GetTicks();
+/*
     cube_rotation.x += .01;
     cube_rotation.y += .01;
     cube_rotation.z += .01;
@@ -79,13 +74,13 @@ void update(void){
         vec2_t projected_point = project(transformed_point);
         //save the projected 2D vector in the array projected points
         projected_points[i] = projected_point;
-    }
+    }*/
 }
 
 
 void render(void){
     draw_grid(0xFF121212);
-
+/*
     for (int i = 0; i < N_POINTS; i++){
         vec2_t projected_point = projected_points[i];
         draw_rectangle(
@@ -96,7 +91,7 @@ void render(void){
             0xFFFFFFFF
         );
 
-    }
+    }*/
     //SDL_SetRenderDrawColor(renderer, 100,100,100,100);
     //SDL_RenderClear(renderer);
     //draw_rectangle(500,200,200,350,0xFFFFFF);
