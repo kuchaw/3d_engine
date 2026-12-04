@@ -4,6 +4,7 @@
 #include <SDL2/SDL.h>
 #include "display.h"
 #include "vector.h"
+#include "mesh.h"
 
 bool is_running = false;
 float fov_factor = 200;
@@ -56,12 +57,19 @@ void update(void){
     if (time_to_wait > 0 && time_to_wait <= FRAME_TARGET_TIME){
         SDL_Delay(time_to_wait);
     }
+
+
     previous_frame_time = SDL_GetTicks();
-/*
+
+    for (int i = 0; i < N_MESH_FACES; i++){
+        face_t mesh_face = mesh_faces[i];
+        vec3_t face_vertices[3];
+        face_vertices[0] = mesh_vertices[mesh_face.a];
+    }
     cube_rotation.x += .01;
     cube_rotation.y += .01;
     cube_rotation.z += .01;
-    for (int i = 0; i < N_POINTS; i++){
+  /*  for (int i = 0; i < N_POINTS; i++){
         
         vec3_t point = cube_points[i];
 
