@@ -6,6 +6,8 @@
 #include "vector.h"
 #include "mesh.h"
 
+triangle_t triangles_to_render[N_MESH_FACES]; 
+
 bool is_running = false;
 float fov_factor = 200;
 vec3_t camera_position = { .x = 0, .y = 0, .z = -5};
@@ -64,8 +66,23 @@ void update(void){
     for (int i = 0; i < N_MESH_FACES; i++){
         face_t mesh_face = mesh_faces[i];
         vec3_t face_vertices[3];
-        face_vertices[0] = mesh_vertices[mesh_face.a];
+        face_vertices[0] = mesh_vertices[mesh_face.a-1];
+        face_vertices[1] = mesh_vertices[mesh_face.b-1];
+        face_vertices[2] = mesh_vertices[mesh_face.c-1];
+
+        for (int j = 0; j < 3; j++){
+            vec3_t transformed_vertex = face_vertices[j];
+
+
+            transformed_vertex = vec3_rotate_x(transformed_vertex, cube_rotation.x);
+            transformed_vertex = vec3_rotate_y(transformed_vertex, cube_rotation.y);
+            transformed_vertex = vec3_rotate_z(transformed_vertex, cube_rotation.z);
+
+            vec2_t projected_points = project(transformed_vertex);
+        }
+
     }
+
     cube_rotation.x += .01;
     cube_rotation.y += .01;
     cube_rotation.z += .01;
