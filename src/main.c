@@ -44,8 +44,8 @@ void process_input(void){
 // recibe un vector de tres dimensiones y devuelve un vector de dos, proyeccion ortografica
 vec2_t project(vec3_t point){
     vec2_t projected_point = {
-        .x = fov_factor * point.x / (.5 * point.z),
-        .y = fov_factor * point.y / (.5 * point.z),
+        .x = fov_factor * point.x / (.2 * point.z),
+        .y = fov_factor * point.y / (.2 * point.z),
     };
     return projected_point;
 } 
@@ -70,6 +70,8 @@ void update(void){
         face_vertices[1] = mesh_vertices[mesh_face.b-1];
         face_vertices[2] = mesh_vertices[mesh_face.c-1];
 
+        triangle_t projected_triangle;
+
         for (int j = 0; j < 3; j++){
             vec3_t transformed_vertex = face_vertices[j];
 
@@ -78,9 +80,21 @@ void update(void){
             transformed_vertex = vec3_rotate_y(transformed_vertex, cube_rotation.y);
             transformed_vertex = vec3_rotate_z(transformed_vertex, cube_rotation.z);
 
-            vec2_t projected_points = project(transformed_vertex);
-        }
+            transformed_vertex.z -= camera_position.z;
 
+
+            //project the current vertex
+            vec2_t projected_point = project(transformed_vertex);
+
+
+            //scale ad translate projected points to the middle of the screen
+            projected_point.x += (window_width/2);
+            projected_point.y += (window_height/2);
+            
+            projected_triangle.points[j] = projected_point;
+        }
+        //save the projected triangles in the array of triangles to render
+        triangles_to_render[i] = projected_triangle;
     }
 
     cube_rotation.x += .01;
@@ -105,18 +119,13 @@ void update(void){
 
 void render(void){
     draw_grid(0xFF121212);
-/*
-    for (int i = 0; i < N_POINTS; i++){
-        vec2_t projected_point = projected_points[i];
-        draw_rectangle(
-            projected_point.x + (window_width/2),
-            projected_point.y + (window_height/2),
-            4,
-            4,
-            0xFFFFFFFF
-        );
 
-    }*/
+    for (int i = 0; i < N_MESH_FACES; i++){
+        triangle_t triangle = triangles_to_render[i];
+        draw_rectangle(triangle.points[0].x, triangle.points[0].y, 3,3, 0xFFFFFF00);
+        draw_rectangle(triangle.points[1].x, triangle.points[1].y, 3,3, 0xFFFFFF00);
+        draw_rectangle(triangle.points[2].x, triangle.points[2].y, 3,3, 0xFFFFFF00);
+    }
     //SDL_SetRenderDrawColor(renderer, 100,100,100,100);
     //SDL_RenderClear(renderer);
     //draw_rectangle(500,200,200,350,0xFFFFFF);

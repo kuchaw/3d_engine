@@ -11,7 +11,7 @@ vec3_t mesh_vertices[N_MESH_VERTICES] = {
     { .x = -1 , .y = -1 , .z =  1 },
 };
 
-extern face_t mesh_faces[N_MESH_FACES] = {
+face_t mesh_faces[N_MESH_FACES] = {
     //frente
     { .a = 1 , .b = 2 , .c = 3 },
     { .a = 1 , .b = 3 , .c = 4 },

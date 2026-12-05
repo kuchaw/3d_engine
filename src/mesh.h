@@ -2,7 +2,6 @@
 #define MESH_H
 
 #include "vector.h"
-#include "vector.c"
 #include "triangle.h"
 
 #define N_MESH_VERTICES 8
