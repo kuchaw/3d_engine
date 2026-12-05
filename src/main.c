@@ -44,8 +44,8 @@ void process_input(void){
 // recibe un vector de tres dimensiones y devuelve un vector de dos, proyeccion ortografica
 vec2_t project(vec3_t point){
     vec2_t projected_point = {
-        .x = fov_factor * point.x / (.2 * point.z),
-        .y = fov_factor * point.y / (.2 * point.z),
+        .x = (fov_factor * point.x ),// (point.z),
+        .y = (fov_factor * point.y )// (point.z),
     };
     return projected_point;
 } 
@@ -53,27 +53,6 @@ vec2_t project(vec3_t point){
 // a mostrar en pantalla
 
 
-void draw_line(int x0, int y0, int x1, int y1, uint32_t color){
-    int delta_x = (x1 - x0);
-    int delta_y = (y1 - y0);
-
-    int side_length = abs(delta_x) >= abs(delta_y) ? abs(delta_x) : abs(delta_y);
-
-    float x_inc = delta_x / (float)side_length;
-    float y_inc = delta_y / (float)side_length;
-
-    float current_x = x0;
-    float current_y = y0;
-
-    for (int i = 0; i <= side_length; i++){
-        draw_pixel(round(current_x), round(current_y), color);
-        current_x += x_inc;
-        current_y += y_inc;
-        
-    }
-
-
-}
 
 void update(void){
     //define el tiempo del delay, time_to_wait es 
@@ -85,6 +64,10 @@ void update(void){
 
 
     previous_frame_time = SDL_GetTicks();
+
+    cube_rotation.x += .01;
+    cube_rotation.y += .01;
+    cube_rotation.z += .01;
 
     for (int i = 0; i < N_MESH_FACES; i++){
         face_t mesh_face = mesh_faces[i];
@@ -123,9 +106,7 @@ void update(void){
         
     }
 
-    cube_rotation.x += .01;
-    cube_rotation.y += .01;
-    cube_rotation.z += .01;
+
   /*  for (int i = 0; i < N_POINTS; i++){
         
         vec3_t point = cube_points[i];
@@ -149,8 +130,12 @@ void render(void){
     for (int i = 0; i < N_MESH_FACES; i++){
         triangle_t triangle = triangles_to_render[i];
 
+        draw_rectangle(triangle.points[0].x, triangle.points[0].y, 3,3, 0xFFFFFF00);
+        draw_rectangle(triangle.points[1].x, triangle.points[1].y, 3,3, 0xFFFFFF00);
+        draw_rectangle(triangle.points[2].x, triangle.points[2].y, 3,3, 0xFFFFFF00);
+
           // Arista A-B
-        draw_line(
+    /*    draw_line(
             triangle.points[0].x,
             triangle.points[0].y,
             triangle.points[1].x,
@@ -174,11 +159,14 @@ void render(void){
             triangle.points[0].x,
             triangle.points[0].y,
             0xF0F0F0F0
-        );
+        );*/
+
+        draw_triangle(
+            triangle.points[0].x, triangle.points[0].y, 
+            triangle.points[1].x, triangle.points[1].y, 
+            triangle.points[2].x, triangle.points[2].y, 
+            0xFF0F00FF);
         
-        draw_rectangle(triangle.points[0].x, triangle.points[0].y, 3,3, 0xFFFFFF00);
-        draw_rectangle(triangle.points[1].x, triangle.points[1].y, 3,3, 0xFFFFFF00);
-        draw_rectangle(triangle.points[2].x, triangle.points[2].y, 3,3, 0xFFFFFF00);
     }
     //SDL_SetRenderDrawColor(renderer, 100,100,100,100);
     //SDL_RenderClear(renderer);
