@@ -52,6 +52,29 @@ vec2_t project(vec3_t point){
 // la funcion render coor buffer toma loz pixeles en el buffer de colores y los subre a una textura sdl en la que luego se van 
 // a mostrar en pantalla
 
+
+void draw_line(int x0, int y0, int x1, int y1, uint32_t color){
+    int delta_x = (x1 - x0);
+    int delta_y = (y1 - y0);
+
+    int side_length = abs(delta_x) >= abs(delta_y) ? abs(delta_x) : abs(delta_y);
+
+    float x_inc = delta_x / (float)side_length;
+    float y_inc = delta_y / (float)side_length;
+
+    float current_x = x0;
+    float current_y = y0;
+
+    for (int i = 0; i <= side_length; i++){
+        draw_pixel(round(current_x), round(current_y), color);
+        current_x += x_inc;
+        current_y += y_inc;
+        
+    }
+
+
+}
+
 void update(void){
     //define el tiempo del delay, time_to_wait es 
     int time_to_wait = FRAME_TARGET_TIME - (SDL_GetTicks() - previous_frame_time);
@@ -92,9 +115,12 @@ void update(void){
             projected_point.y += (window_height/2);
             
             projected_triangle.points[j] = projected_point;
+
+
         }
         //save the projected triangles in the array of triangles to render
         triangles_to_render[i] = projected_triangle;
+        
     }
 
     cube_rotation.x += .01;
@@ -122,6 +148,34 @@ void render(void){
 
     for (int i = 0; i < N_MESH_FACES; i++){
         triangle_t triangle = triangles_to_render[i];
+
+          // Arista A-B
+        draw_line(
+            triangle.points[0].x,
+            triangle.points[0].y,
+            triangle.points[1].x,
+            triangle.points[1].y,
+            0xF0F0F0F0
+        );
+
+        // Arista B-C
+        draw_line(
+            triangle.points[1].x,
+            triangle.points[1].y,
+            triangle.points[2].x,
+            triangle.points[2].y,
+            0xF0F0F0F0
+        );
+
+        // Arista C-A
+        draw_line(
+            triangle.points[2].x,
+            triangle.points[2].y,
+            triangle.points[0].x,
+            triangle.points[0].y,
+            0xF0F0F0F0
+        );
+        
         draw_rectangle(triangle.points[0].x, triangle.points[0].y, 3,3, 0xFFFFFF00);
         draw_rectangle(triangle.points[1].x, triangle.points[1].y, 3,3, 0xFFFFFF00);
         draw_rectangle(triangle.points[2].x, triangle.points[2].y, 3,3, 0xFFFFFF00);
