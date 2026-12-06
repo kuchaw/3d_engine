@@ -5,13 +5,13 @@
 #include "display.h"
 #include "vector.h"
 #include "mesh.h"
+#include "array.h"
 
-triangle_t triangles_to_render[N_MESH_FACES]; 
+triangle_t* triangles_to_render = NULL; 
 
 bool is_running = false;
-float fov_factor = 200;
+float fov_factor = 400;
 vec3_t camera_position = { .x = 0, .y = 0, .z = -5};
-vec3_t cube_rotation = { .x = 0, .y = 0, .z = 0};
 int previous_frame_time = 0;
 // se inicializa la ventana de sdl y se chequean si hay errores
 
@@ -21,6 +21,7 @@ void setup(void){
     color_buffer = (uint32_t*) malloc(sizeof(uint32_t)* window_width*window_height);
 
     color_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
+    load_cube_mesh_data();
 }
 
 
@@ -44,8 +45,8 @@ void process_input(void){
 // recibe un vector de tres dimensiones y devuelve un vector de dos, proyeccion ortografica
 vec2_t project(vec3_t point){
     vec2_t projected_point = {
-        .x = (fov_factor * point.x ),// (point.z),
-        .y = (fov_factor * point.y )// (point.z),
+        .x = (fov_factor * point.x )/ (point.z),
+        .y = (fov_factor * point.y )/ (point.z),
     };
     return projected_point;
 } 
@@ -62,29 +63,35 @@ void update(void){
         SDL_Delay(time_to_wait);
     }
 
+    //initialize the array of triangles to render
+    triangles_to_render = NULL;
+
 
     previous_frame_time = SDL_GetTicks();
 
-    cube_rotation.x += .01;
-    cube_rotation.y += .01;
-    cube_rotation.z += .01;
+    mesh.rotation.x += .01;
+    mesh.rotation.y += .01;
+    mesh.rotation.z += .01;
 
-    for (int i = 0; i < N_MESH_FACES; i++){
-        face_t mesh_face = mesh_faces[i];
+    int num_faces = array_length(mesh.faces);
+
+    for (int i = 0; i < num_faces; i++){
+        face_t mesh_face = mesh.faces[i];
         vec3_t face_vertices[3];
-        face_vertices[0] = mesh_vertices[mesh_face.a-1];
-        face_vertices[1] = mesh_vertices[mesh_face.b-1];
-        face_vertices[2] = mesh_vertices[mesh_face.c-1];
+        face_vertices[0] = mesh.vertices[mesh_face.a-1];
+        face_vertices[1] = mesh.vertices[mesh_face.b-1];
+        face_vertices[2] = mesh.vertices[mesh_face.c-1];
 
         triangle_t projected_triangle;
+
 
         for (int j = 0; j < 3; j++){
             vec3_t transformed_vertex = face_vertices[j];
 
 
-            transformed_vertex = vec3_rotate_x(transformed_vertex, cube_rotation.x);
-            transformed_vertex = vec3_rotate_y(transformed_vertex, cube_rotation.y);
-            transformed_vertex = vec3_rotate_z(transformed_vertex, cube_rotation.z);
+            transformed_vertex = vec3_rotate_x(transformed_vertex, mesh.rotation.x);
+            transformed_vertex = vec3_rotate_y(transformed_vertex, mesh.rotation.y);
+            transformed_vertex = vec3_rotate_z(transformed_vertex, mesh.rotation.z);
 
             transformed_vertex.z -= camera_position.z;
 
@@ -102,7 +109,8 @@ void update(void){
 
         }
         //save the projected triangles in the array of triangles to render
-        triangles_to_render[i] = projected_triangle;
+        //triangles_to_render[i] = projected_triangle;
+        array_push(triangles_to_render, projected_triangle);
         
     }
 
@@ -127,7 +135,9 @@ void update(void){
 void render(void){
     draw_grid(0xFF121212);
 
-    for (int i = 0; i < N_MESH_FACES; i++){
+    int num_triangles = array_length(triangles_to_render);
+
+    for (int i = 0; i < num_triangles; i++){
         triangle_t triangle = triangles_to_render[i];
 
         draw_rectangle(triangle.points[0].x, triangle.points[0].y, 3,3, 0xFFFFFF00);
@@ -171,11 +181,18 @@ void render(void){
     //SDL_SetRenderDrawColor(renderer, 100,100,100,100);
     //SDL_RenderClear(renderer);
     //draw_rectangle(500,200,200,350,0xFFFFFF);
+
+    //clear the array of triangles to render after every loop
+    array_free(triangles_to_render);
     render_color_buffer();
     clear_color_buffer(0x000000);
     SDL_RenderPresent(renderer);
+}
 
-
+void free_resources(void){
+    free(color_buffer);
+    array_free(mesh.faces);
+    array_free(mesh.vertices);
 
 }
 
@@ -191,5 +208,6 @@ int main(){
     }
 
     destroy_window();
+    free_resources();
     return 0;
 }
