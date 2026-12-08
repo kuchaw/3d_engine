@@ -21,7 +21,8 @@ void setup(void){
     color_buffer = (uint32_t*) malloc(sizeof(uint32_t)* window_width*window_height);
 
     color_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
-    load_cube_mesh_data();
+    load_obj_file_data("/home/inaki/Desktop/3d_engine/src/assets/cube.obj");
+    
 }
 
 
