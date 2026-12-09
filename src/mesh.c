@@ -48,9 +48,9 @@ void load_cube_mesh_data(void){
         array_push(mesh.faces, cube_face);
     }
 }
-
 void load_obj_file_data(char* filename) {
     FILE* file = fopen(filename, "r");
+
     if (file == NULL) {
         fprintf(stderr, "Could not open %s\n", filename);
         return;
@@ -59,33 +59,31 @@ void load_obj_file_data(char* filename) {
     char line[1024];
 
     while (fgets(line, sizeof(line), file)) {
-        printf("LINE=%s", line);
 
-        // Vertex
+        // Read vertices
         if (strncmp(line, "v ", 2) == 0) {
             vec3_t vertex;
-            sscanf(line, "v %f %f %f",
-                   &vertex.x, &vertex.y, &vertex.z);
-            array_push(mesh.vertices, vertex);
+
+            if (sscanf(line, "v %f %f %f",
+                       &vertex.x,
+                       &vertex.y,
+                       &vertex.z) == 3) {
+
+                array_push(mesh.vertices, vertex);
+            }
         }
 
-        // Face
+        // Read triangular faces
         if (strncmp(line, "f ", 2) == 0) {
-            int vertex_indices[3];
-            int texture_indices[3];
-            int normal_indices[3];
+            face_t face;
 
-            sscanf(line, "f %d/%d/%d %d/%d/%d %d/%d/%d",
-                   &vertex_indices[0], &texture_indices[0], &normal_indices[0],
-                   &vertex_indices[1], &texture_indices[1], &normal_indices[1],
-                   &vertex_indices[2], &texture_indices[2], &normal_indices[2]);
+            if (sscanf(line, "f %d %d %d",
+                       &face.a,
+                       &face.b,
+                       &face.c) == 3) {
 
-            face_t face = {
-                .a = vertex_indices[0] - 1,
-                .b = vertex_indices[1] - 1,
-                .c = vertex_indices[2] - 1
-            };
-            array_push(mesh.faces, face);
+                array_push(mesh.faces, face);
+            }
         }
     }
 

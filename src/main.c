@@ -10,7 +10,7 @@
 triangle_t* triangles_to_render = NULL; 
 
 bool is_running = false;
-float fov_factor = 400;
+float fov_factor = 600;
 vec3_t camera_position = { .x = 0, .y = 0, .z = -5};
 int previous_frame_time = 0;
 // se inicializa la ventana de sdl y se chequean si hay errores
