@@ -85,6 +85,7 @@ void update(void){
 
         triangle_t projected_triangle;
 
+        vec3_t transformed_vertices[3];
 
         for (int j = 0; j < 3; j++){
             vec3_t transformed_vertex = face_vertices[j];
@@ -95,10 +96,16 @@ void update(void){
             transformed_vertex = vec3_rotate_z(transformed_vertex, mesh.rotation.z);
 
             transformed_vertex.z -= camera_position.z;
+            //save the transformede vertex into the array of transforemd vertices
+            transformed_vertices[j] = transformed_vertex;
+
+        }
 
 
-            //project the current vertex
-            vec2_t projected_point = project(transformed_vertex);
+        
+        //project the current vertex
+        for (int j = 0; j < 3; j++){
+            vec2_t projected_point = project(transformed_vertices[j]);
 
 
             //scale ad translate projected points to the middle of the screen
