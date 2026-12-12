@@ -33,10 +33,26 @@ vec3_t vec3_cross(vec3_t a, vec3_t b){
     return result;
 }
 
+vec3_t vec3_sub(vec3_t a, vec3_t b){
+    vec3_t result = {
+        .x = a.x - b.x,
+        .y = a.y - b.y,
+        .z = a.z - b.z
+    };
+    return result;
+}
+
 float vec2_dot(vec2_t a, vec2_t b){
     return (a.x * b.x) + (a.y * b.y);
 }
 
+
+
+void vec2_normalize(vec2_t* v){
+    float lenght = sqrt(v->x * v->x + v->y * v->y);
+    v->x /= lenght;
+    v->y /= lenght;
+}
 
 float vec3_dot(vec3_t a, vec3_t b){
     return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
@@ -60,3 +76,13 @@ vec3_t vec3_rotate_z(vec3_t v, float angle){
     };
     return rotated_vector;
 }
+
+
+
+void vec3_normalize(vec3_t* v){
+    float lenght = sqrt(v->x * v->x + v->y * v->y + v->z * v->z);
+    v->x /= lenght;
+    v->y /= lenght;
+    v->z /= lenght;
+}
+
