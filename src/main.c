@@ -170,9 +170,9 @@ void update(void){
 void render(void){
     draw_grid(0xFF121212);
 
-    int num_triangles = array_length(triangles_to_render);
+    //int num_triangles = array_length(triangles_to_render);
 
-    for (int i = 0; i < num_triangles; i++){
+    /*for (int i = 0; i < num_triangles; i++){
         triangle_t triangle = triangles_to_render[i];
 
         draw_rectangle(triangle.points[0].x, triangle.points[0].y, 3,3, 0xFFFFFF00);
@@ -180,7 +180,7 @@ void render(void){
         draw_rectangle(triangle.points[2].x, triangle.points[2].y, 3,3, 0xFFFFFF00);
 
           // Arista A-B
-    /*    draw_line(
+        /*draw_line(
             triangle.points[0].x,
             triangle.points[0].y,
             triangle.points[1].x,
@@ -206,7 +206,7 @@ void render(void){
             0xF0F0F0F0
         );*/
 
-        draw_triangle(
+        /*draw_triangle(
             triangle.points[0].x, triangle.points[0].y, 
             triangle.points[1].x, triangle.points[1].y, 
             triangle.points[2].x, triangle.points[2].y, 
@@ -214,12 +214,13 @@ void render(void){
 
         draw_triangle(1000,200,300,400,500,600,0xF0FF0FF);
         
-    }
+    }*/
     //SDL_SetRenderDrawColor(renderer, 100,100,100,100);
     //SDL_RenderClear(renderer);
     //draw_rectangle(500,200,200,350,0xFFFFFF);
 
     //clear the array of triangles to render after every loop
+    draw_filled_triangle(100, 200, 300, 400, 500, 600, 0xFFFFFFFF);
     array_free(triangles_to_render);
     render_color_buffer();
     clear_color_buffer(0x000000);
