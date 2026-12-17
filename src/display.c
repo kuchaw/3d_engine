@@ -9,9 +9,11 @@ SDL_Texture* color_buffer_texture = NULL;
 int window_width = 800;
 int window_height = 600;
 uint32_t* color_buffer = NULL;
+enum cull_method cull_method = CULL_BACKFACE;
+enum render_method render_method = RENDER_WIRE;
 
 bool initialize_window(void){
-    if (SDL_Init(SDL_INIT_EVERYTHING) !=0){
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_TIMER) !=0){
         fprintf(stderr, "error iniciando SDL gato.\n");
         return false;
     }
@@ -63,6 +65,11 @@ void draw_line(int x0, int y0, int x1, int y1, uint32_t color){
     int delta_y = (y1 - y0);
 
     int side_length = abs(delta_x) >= abs(delta_y) ? abs(delta_x) : abs(delta_y);
+
+    if (side_length == 0){
+        draw_pixel(x0, y0, color);
+        return;
+    }
 
     float x_inc = delta_x / (float)side_length;
     float y_inc = delta_y / (float)side_length;

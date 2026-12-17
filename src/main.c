@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <math.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include <SDL2/SDL.h>
@@ -17,11 +18,39 @@ int previous_frame_time = 0;
 
 // el color buffer define un espacio de memoria en el que se van a guardar los datos de los colores de los pixeles
 //buffer_texture crea la textura que despues era utilizada para dibujar en la pantalla
+// Center the model for rotation and fit its longest side to two units.
+static void fit_mesh_to_view(void){
+    int count = array_length(mesh.vertices);
+    if (!count) return;
+    vec3_t min = mesh.vertices[0], max = min;
+    for (int i = 1; i < count; i++){
+        vec3_t v = mesh.vertices[i];
+        min.x = fminf(min.x, v.x);
+        min.y = fminf(min.y, v.y);
+        min.z = fminf(min.z, v.z);
+        max.x = fmaxf(max.x, v.x);
+        max.y = fmaxf(max.y, v.y);
+        max.z = fmaxf(max.z, v.z);
+    }
+    vec3_t size = vec3_sub(max, min);
+    float extent = fmaxf(size.x, fmaxf(size.y, size.z));
+    if (extent == 0) return;
+    vec3_t center = vec3_mul(vec3_add(min, max), 0.5f);
+    for (int i = 0; i < count; i++){
+        mesh.vertices[i] = vec3_mul(vec3_sub(mesh.vertices[i], center), 2.0f / extent);
+    }
+}
+
 void setup(void){
+    render_method = RENDER_WIRE;
+    cull_method = CULL_BACKFACE;
+
     color_buffer = (uint32_t*) malloc(sizeof(uint32_t)* window_width*window_height);
 
     color_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
-    load_obj_file_data("/home/inaki/Desktop/3d_engine/src/assets/cube.obj");
+    //load_obj_file_data("src/assets/cube.obj");
+    load_cube_mesh_data();
+    fit_mesh_to_view();
     
 }
 
@@ -39,6 +68,18 @@ void process_input(void){
         case SDL_KEYDOWN:
             if (event.key.keysym.sym == SDLK_ESCAPE)
                 is_running = false;
+            if (event.key.keysym.sym == SDLK_1)
+                render_method = RENDER_WIRE_VERTEX;
+            if (event.key.keysym.sym == SDLK_2)
+                render_method = RENDER_WIRE;
+            if (event.key.keysym.sym == SDLK_3)
+                render_method = RENDER_FILL_TRIANGLE;
+            if (event.key.keysym.sym == SDLK_4)
+                render_method = RENDER_FILL_TRIANGLE_WIRE;
+            if (event.key.keysym.sym == SDLK_c)
+                cull_method = CULL_BACKFACE;
+            if (event.key.keysym.sym == SDLK_d)
+                cull_method = CULL_NONE;
             break;
     }
 
@@ -100,7 +141,7 @@ void update(void){
             transformed_vertices[j] = transformed_vertex;
 
         }
-
+    if (cull_method == CULL_BACKFACE) {
         vec3_t vector_a = transformed_vertices[0];
         vec3_t vector_b = transformed_vertices[1];
         vec3_t vector_c = transformed_vertices[2];
@@ -109,45 +150,58 @@ void update(void){
         vec3_t vector_ac = vec3_sub(vector_c , vector_a);
         vec3_normalize(&vector_ab);
         vec3_normalize(&vector_ac);
-        //compute the face normal usign the cross product
-        //vec3_t normal = vec3_cross(vector_ab, vector_ac);
+            //compute the face normal usign the cross product
+            //vec3_t normal = vec3_cross(vector_ab, vector_ac);
 
-        //fiind the vectoe between a point in the triangle and the camera
+            //fiind the vectoe between a point in the triangle and the camera
         vec3_t camera_ray = vec3_sub(camera_position, vector_a);
-        
-        //normalize the normal face vector
+            
+            //normalize the normal face vector
         vec3_t normal = vec3_cross(vector_ab, vector_ac);
         vec3_normalize(&normal);
 
-        //calculate how aling is the normal with the camera with the dot product
+            //calculate how aling is the normal with the camera with the dot product
 
         float dot_normal_camera = vec3_dot(normal, camera_ray); 
 
         if (dot_normal_camera < 0){
             continue;
         }
-        
+    }
 
-        triangle_t projected_triangle;
+
+
+    vec2_t projected_points[3];
         
         //loop all three vertices to perform projection
-        for (int j = 0; j < 3; j++){
-            vec2_t projected_point = project(transformed_vertices[j]);
-
+    for (int j = 0; j < 3; j++){
+        //vec2_t projected_point = project(transformed_vertices[j]);
+        projected_points[j] = project((transformed_vertices[j]));
 
             //scale ad translate projected points to the middle of the screen
-            projected_point.x += (window_width/2);
-            projected_point.y += (window_height/2);
+        projected_points[j].x += (window_width/2);
+        projected_points[j].y += (window_height/2);
             
-            projected_triangle.points[j] = projected_point;
 
+    }
 
-        }
+    //calculate the average  depth of each face based on the z values of the vertceies
+    float avg_depth = (transformed_vertices[0].z + transformed_vertices[1].z  + transformed_vertices[2].z) / 3;
+
+    triangle_t projected_triangle = {
+        .points = {
+            {projected_points[0].x, projected_points[0].y},
+            {projected_points[1].x, projected_points[1].y},
+            {projected_points[2].x, projected_points[2].y},
+        },
+        .color = mesh_face.color,
+        .avg_depth = avg_depth
+    };
         //save the projected triangles in the array of triangles to render
         //triangles_to_render[i] = projected_triangle;
-        array_push(triangles_to_render, projected_triangle);
+    array_push(triangles_to_render, projected_triangle);
         
-    }
+}
 
 
   /*  for (int i = 0; i < N_POINTS; i++){
@@ -170,57 +224,41 @@ void update(void){
 void render(void){
     draw_grid(0xFF121212);
 
-    //int num_triangles = array_length(triangles_to_render);
+    int num_triangles = array_length(triangles_to_render);
 
-    /*for (int i = 0; i < num_triangles; i++){
+    for (int i = 0; i < num_triangles; i++){
         triangle_t triangle = triangles_to_render[i];
 
-        draw_rectangle(triangle.points[0].x, triangle.points[0].y, 3,3, 0xFFFFFF00);
-        draw_rectangle(triangle.points[1].x, triangle.points[1].y, 3,3, 0xFFFFFF00);
-        draw_rectangle(triangle.points[2].x, triangle.points[2].y, 3,3, 0xFFFFFF00);
+        if (render_method == RENDER_FILL_TRIANGLE || render_method == RENDER_FILL_TRIANGLE_WIRE) {
+            draw_filled_triangle(
+                triangle.points[0].x, triangle.points[0].y,
+                triangle.points[1].x, triangle.points[1].y,
+                triangle.points[2].x, triangle.points[2].y,
+                triangle.color
+            );
+        };
 
-          // Arista A-B
-        /*draw_line(
-            triangle.points[0].x,
-            triangle.points[0].y,
-            triangle.points[1].x,
-            triangle.points[1].y,
-            0xF0F0F0F0
-        );
+        if (render_method == RENDER_WIRE || render_method == RENDER_WIRE_VERTEX || render_method == RENDER_FILL_TRIANGLE_WIRE){
+            draw_triangle(
+                triangle.points[0].x, triangle.points[0].y,
+                triangle.points[1].x, triangle.points[1].y,
+                triangle.points[2].x, triangle.points[2].y,
+                0xFFFFFFFF
+            );
+        };
 
-        // Arista B-C
-        draw_line(
-            triangle.points[1].x,
-            triangle.points[1].y,
-            triangle.points[2].x,
-            triangle.points[2].y,
-            0xF0F0F0F0
-        );
-
-        // Arista C-A
-        draw_line(
-            triangle.points[2].x,
-            triangle.points[2].y,
-            triangle.points[0].x,
-            triangle.points[0].y,
-            0xF0F0F0F0
-        );*/
-
-        /*draw_triangle(
-            triangle.points[0].x, triangle.points[0].y, 
-            triangle.points[1].x, triangle.points[1].y, 
-            triangle.points[2].x, triangle.points[2].y, 
-            0xFF0F00FF);
-
-        draw_triangle(1000,200,300,400,500,600,0xF0FF0FF);
-        
-    }*/
+        if (render_method == RENDER_WIRE_VERTEX) {
+            draw_rectangle(triangle.points[0].x - 3, triangle.points[0].y - 3, 6, 6, 0xFFFFFFFF);
+            draw_rectangle(triangle.points[1].x - 3, triangle.points[1].y - 3, 6, 6, 0xFFFFFFFF);
+            draw_rectangle(triangle.points[2].x - 3, triangle.points[2].y - 3, 6, 6, 0xFFFFFFFF);
+        }
+    }
     //SDL_SetRenderDrawColor(renderer, 100,100,100,100);
     //SDL_RenderClear(renderer);
     //draw_rectangle(500,200,200,350,0xFFFFFF);
 
     //clear the array of triangles to render after every loop
-    draw_filled_triangle(100, 200, 300, 400, 500, 600, 0xFFFFFFFF);
+    //draw_filled_triangle(100, 200, 500, 350, 200, 600, 0xFFFFFFFF);
     array_free(triangles_to_render);
     render_color_buffer();
     clear_color_buffer(0x000000);

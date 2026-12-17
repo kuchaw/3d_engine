@@ -1,6 +1,7 @@
 #include "mesh.h"
 #include "array.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 mesh_t mesh = {0};
@@ -18,23 +19,23 @@ vec3_t cube_vertices[N_CUBE_VERTICES] = {
 
 face_t cube_faces[N_CUBE_FACES] = {
     //frente
-    { .a = 1 , .b = 2 , .c = 3 },
-    { .a = 1 , .b = 3 , .c = 4 },
+    { .a = 1 , .b = 2 , .c = 3, .color = 0xFFFF0000},
+    { .a = 1 , .b = 3 , .c = 4, .color = 0xFFFF0000},
     //derecha
-    { .a = 4 , .b = 3 , .c = 5 },
-    { .a = 4 , .b = 5 , .c = 6 },
+    { .a = 4 , .b = 3 , .c = 5, .color = 0xFF00FF00},
+    { .a = 4 , .b = 5 , .c = 6, .color = 0xFF00FF00},
     //atras
-    { .a = 6 , .b = 5 , .c = 7 },
-    { .a = 6 , .b = 7 , .c = 8 },
+    { .a = 6 , .b = 5 , .c = 7, .color = 0xFF0000FF},
+    { .a = 6 , .b = 7 , .c = 8, .color = 0xFF0000FF},
     //izuqierda
-    { .a = 8 , .b = 7 , .c = 2 },
-    { .a = 8 , .b = 2 , .c = 1 },
+    { .a = 8 , .b = 7 , .c = 2, .color = 0xFFFF00FF},
+    { .a = 8 , .b = 2 , .c = 1, .color = 0xFFFF00FF},
     //arriba_push
-    { .a = 2 , .b = 7 , .c = 5 },
-    { .a = 2 , .b = 5 , .c = 3 },
+    { .a = 2 , .b = 7 , .c = 5, .color = 0xFFFFFF00},
+    { .a = 2 , .b = 5 , .c = 3, .color = 0xFFFFFF00},
     //abajo
-    { .a = 6 , .b = 8 , .c = 1 },
-    { .a = 6 , .b = 1 , .c = 4 }
+    { .a = 6 , .b = 8 , .c = 1, .color = 0xFFF0F0F0},
+    { .a = 6 , .b = 1 , .c = 4, .color = 0xFFF0F0F0}
 };
 
 
@@ -73,16 +74,24 @@ void load_obj_file_data(char* filename) {
             }
         }
 
-        // Read triangular faces
-        if (strncmp(line, "f ", 2) == 0) {
-            face_t face;
+        // Triangulate convex faces using the vertex index before each slash.
+        if (line[0] == 'f' && (line[1] == ' ' || line[1] == '\t')) {
+            face_t face = {0};
+            int count = array_length(mesh.vertices);
+            for (char* token = strtok(line + 1, " \t\r\n"); token;
+                 token = strtok(NULL, " \t\r\n")) {
+                char* end;
+                long index = strtol(token, &end, 10);
+                if (index < 0) index += count + 1;
+                if (index < 1 || index > count || (*end && *end != '/')) break;
 
-            if (sscanf(line, "f %d %d %d",
-                       &face.a,
-                       &face.b,
-                       &face.c) == 3) {
-
-                array_push(mesh.faces, face);
+                if (!face.a) face.a = index;
+                else if (!face.b) face.b = index;
+                else {
+                    face.c = index;
+                    array_push(mesh.faces, face);
+                    face.b = face.c;
+                }
             }
         }
     }

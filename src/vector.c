@@ -86,3 +86,11 @@ void vec3_normalize(vec3_t* v){
     v->z /= lenght;
 }
 
+
+vec3_t vec3_add(vec3_t a, vec3_t b){
+    return (vec3_t){a.x + b.x, a.y + b.y, a.z + b.z};
+}
+
+vec3_t vec3_mul(vec3_t v, float factor){
+    return (vec3_t){v.x * factor, v.y * factor, v.z * factor};
+}
