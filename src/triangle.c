@@ -7,6 +7,12 @@ void int_swap(int* a, int*b){
     *b = tmp;
 }
 
+void sort_swap(triangle_t* a, triangle_t* b){
+    triangle_t tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
+
 void fill_flat_bottom_triangle(int x0, int y0, int x1, int y1, int x2, int y2, uint32_t color){
     float inv_slope1 = (float)(x1 - x0) / (y1 - y0);
     float inv_slope2 = (float)(x2 - x0) / (y2 - y0);

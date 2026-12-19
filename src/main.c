@@ -197,12 +197,23 @@ void update(void){
         .color = mesh_face.color,
         .avg_depth = avg_depth
     };
+
+
+
         //save the projected triangles in the array of triangles to render
         //triangles_to_render[i] = projected_triangle;
-    array_push(triangles_to_render, projected_triangle);
-        
-}
+        array_push(triangles_to_render, projected_triangle);
 
+    }
+
+//loop que se ocupa de ubicar calas caras en orden de adelante para atras
+    for(int i = 0; i < array_length(triangles_to_render) - 1; i++){
+        for (int j = 0; j < array_length(triangles_to_render) - 1 - i; j++){
+            if (triangles_to_render[j].avg_depth < triangles_to_render[j+1].avg_depth){
+                sort_swap(&triangles_to_render[j], &triangles_to_render[j+1]);
+        }        
+    }
+} 
 
   /*  for (int i = 0; i < N_POINTS; i++){
         
