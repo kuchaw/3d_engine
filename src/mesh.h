@@ -16,6 +16,8 @@ typedef struct {
     vec3_t* vertices; //dynamic array of vertices
     face_t* faces; //dunamic array of faces
     vec3_t rotation; //roation in x,y,z  
+    vec3_t scale;   //scaling
+    vec3_t translation;
 } mesh_t;
 
 extern mesh_t mesh;
