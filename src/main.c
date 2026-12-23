@@ -49,6 +49,7 @@ void setup(void){
     color_buffer = (uint32_t*) malloc(sizeof(uint32_t)* window_width*window_height);
 
     color_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
+    
     //load_obj_file_data("src/assets/cube.obj");
     load_cube_mesh_data();
     fit_mesh_to_view();
@@ -85,14 +86,7 @@ void process_input(void){
     }
 
 }
-// recibe un vector de tres dimensiones y devuelve un vector de dos, proyeccion ortografica
-vec2_t project(vec3_t point){
-    vec2_t projected_point = {
-        .x = (fov_factor * point.x )/ (point.z),
-        .y = (fov_factor * point.y )/ (point.z),
-    };
-    return projected_point;
-} 
+
 // la funcion render coor buffer toma loz pixeles en el buffer de colores y los subre a una textura sdl en la que luego se van 
 // a mostrar en pantalla
 
@@ -123,6 +117,9 @@ void update(void){
 
     mat4_t scale_matrix = mat4_make_scale(mesh.scale.x, mesh.scale.y, mesh.scale.z);
     mat4_t translation_matrix = mat4_make_translation(mesh.translation.x, mesh.translation.y, mesh.translation.z);
+    mat4_t rotation_matrix_x = mat4_make_rotation_x(mesh.rotation.x);
+    mat4_t rotation_matrix_y = mat4_make_rotation_y(mesh.rotation.y);
+    mat4_t rotation_matrix_z = mat4_make_rotation_z(mesh.rotation.z);
 
     int num_faces = array_length(mesh.faces);
 
@@ -140,9 +137,26 @@ void update(void){
         for (int j = 0; j < 3; j++){
             vec4_t transformed_vertex = vec4_from_vec3(face_vertices[j]);
 
+            mat4_t world_matrix = mat4_identity();
+
+            world_matrix = mat4_mul_mat4(scale_matrix, world_matrix);
+            world_matrix = mat4_mul_mat4(rotation_matrix_z, world_matrix);
+            world_matrix = mat4_mul_mat4(rotation_matrix_x, world_matrix);
+            world_matrix = mat4_mul_mat4(rotation_matrix_y, world_matrix);
+            world_matrix = mat4_mul_mat4(translation_matrix, world_matrix);            
+
+
+            //multiply all matrices and load the world matrix
+
+            transformed_vertex = mat4_mul_vec4(world_matrix, transformed_vertex);
+
             
-            transformed_vertex = mat4_mul_vec4(scale_matrix, transformed_vertex);
-            transformed_vertex = mat4_mul_vec4(translation_matrix, transformed_vertex);
+            /*transformed_vertex = mat4_mul_vec4(scale_matrix, transformed_vertex);
+            transformed_vertex = mat4_mul_vec4(rotation_matrix_x, transformed_vertex);
+            transformed_vertex = mat4_mul_vec4(rotation_matrix_y, transformed_vertex);
+            transformed_vertex = mat4_mul_vec4(rotation_matrix_z, transformed_vertex);
+            transformed_vertex = mat4_mul_vec4(translation_matrix, transformed_vertex);*/
+
             /*transformed_vertex = vec3_rotate_x(transformed_vertex, mesh.rotation.x);
             transformed_vertex = vec3_rotate_y(transformed_vertex, mesh.rotation.y);
             transformed_vertex = vec3_rotate_z(transformed_vertex, mesh.rotation.z);
