@@ -14,7 +14,11 @@ triangle_t* triangles_to_render = NULL;
 bool is_running = false;
 float fov_factor = 600;
 vec3_t camera_position = { 0, 0, 0};
+mat4_t proj_matrix;
 int previous_frame_time = 0;
+
+
+
 // se inicializa la ventana de sdl y se chequean si hay errores
 
 // el color buffer define un espacio de memoria en el que se van a guardar los datos de los colores de los pixeles
@@ -50,6 +54,14 @@ void setup(void){
 
     color_buffer_texture = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING, window_width, window_height);
     
+
+    const float pi = 3.14159265358979323846f;
+    float fov = pi / 3.0f; //180/3
+    float aspect = (float)window_height / (float)window_width; 
+    float znear = 0.1;
+    float zfar = 100.0;
+    
+    proj_matrix = mat4_make_perspective(fov, aspect, znear, zfar);
     //load_obj_file_data("src/assets/cube.obj");
     load_cube_mesh_data();
     fit_mesh_to_view();
@@ -196,16 +208,22 @@ void update(void){
 
 
 
-    vec2_t projected_points[3];
+    vec4_t projected_points[3];
         
         //loop all three vertices to perform projection
     for (int j = 0; j < 3; j++){
         //vec2_t projected_point = project(transformed_vertices[j]);
-        projected_points[j] = project(vec3_from_vec4((transformed_vertices[j])));
+        projected_points[j] = mat4_mul_vec4_project(proj_matrix, transformed_vertices[j]);
 
+
+        
+        //sclae into the view
+        projected_points[j].x *= (window_width/2.0);
+        projected_points[j].y *= (window_height/2.0);
             //scale ad translate projected points to the middle of the screen
-        projected_points[j].x += (window_width/2);
-        projected_points[j].y += (window_height/2);
+        projected_points[j].x += (window_width/2.0);
+        projected_points[j].y += (window_height/2.0);
+
             
 
     }
