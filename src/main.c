@@ -202,32 +202,24 @@ void update(void){
         vec3_t normal = vec3_cross(vector_ab, vector_ac);
         vec3_normalize(&normal);
 
-        float light_intensity = 1.0f;
+        float light_intensity = -vec3_dot(normal, light.direction);
+        uint32_t shaded_color = mesh_face.color;
 
         switch (light_method) {
             case LIGHT_DIRECTIONAL:
-                // Calcular intensidad direccional
+                shaded_color = light_apply_intensity(
+                    mesh_face.color,
+                    light_intensity
+                );
                 break;
 
             case LIGHT_POINT:
-                // Calcular intensidad puntual
-                break;
-
             case LIGHT_NONE:
                 break;
         }
 
-        uint32_t shaded_color = light_apply_intensity(
-            mesh_face.color,
-            light_intensity
-        );
     if (cull_method == CULL_BACKFACE) {
-        vec3_t vector_a = vec3_from_vec4(transformed_vertices[0]);
-        vec3_t vector_b = vec3_from_vec4(transformed_vertices[1]);
-        vec3_t vector_c = vec3_from_vec4(transformed_vertices[2]);
 
-        vec3_t vector_ab = vec3_sub(vector_b, vector_a);
-        vec3_t vector_ac = vec3_sub(vector_c , vector_a);
         vec3_normalize(&vector_ab);
         vec3_normalize(&vector_ac);
             //compute the face normal usign the cross product
@@ -236,9 +228,6 @@ void update(void){
             //fiind the vectoe between a point in the triangle and the camera
         vec3_t camera_ray = vec3_sub(camera_position, vector_a);
             
-            //normalize the normal face vector
-        vec3_t normal = vec3_cross(vector_ab, vector_ac);
-        vec3_normalize(&normal);
 
         //calculate how aling is the normal with the camera with the dot product
 
@@ -273,8 +262,6 @@ void update(void){
     //calculate the average  depth of each face based on the z values of the vertceies
     float avg_depth = (transformed_vertices[0].z + transformed_vertices[1].z  + transformed_vertices[2].z) / 3;
 
-    float light_intensity = -vec3_dot(normal, light.direction);
-    uint32_t shaded_color = light_apply_intensity(mesh_face.color, light_intensity);
 
     triangle_t projected_triangle = {
         .points = {
