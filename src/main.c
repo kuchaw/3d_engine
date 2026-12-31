@@ -21,6 +21,10 @@ light_t light = {
     .direction = {0, 0, 1}
 };
 
+point_light_t point_light = {
+    .position = {3 , 0, 5}
+};
+
 
 
 // se inicializa la ventana de sdl y se chequean si hay errores
@@ -130,9 +134,9 @@ void update(void){
 
     previous_frame_time = SDL_GetTicks();
 
-    mesh.rotation.x += .01;
-    mesh.rotation.y += .01;
-    mesh.rotation.z += .01;
+    mesh.rotation.x += .009;
+    mesh.rotation.y += .009;
+    mesh.rotation.z += .009;
 
     mesh.scale.x += 0.00;
     mesh.scale.y += 0.00;
@@ -201,19 +205,45 @@ void update(void){
         vec3_t vector_ac = vec3_sub(vector_c , vector_a);
         vec3_t normal = vec3_cross(vector_ab, vector_ac);
         vec3_normalize(&normal);
-
-        float light_intensity = -vec3_dot(normal, light.direction);
+        static float point_light_angle = 0.0f;
+        point_light_t point_light;
         uint32_t shaded_color = mesh_face.color;
 
         switch (light_method) {
             case LIGHT_DIRECTIONAL:
+
+                float light_intensity = -vec3_dot(normal, light.direction);
                 shaded_color = light_apply_intensity(
                     mesh_face.color,
                     light_intensity
                 );
                 break;
 
-            case LIGHT_POINT:
+            case LIGHT_POINT:{
+
+                const float radius = 3.0f;
+                point_light_angle += 0.002f;
+
+                point_light.position.x = mesh.translation.x + radius * cosf(point_light_angle);
+                point_light.position.y = mesh.translation.y;
+                point_light.position.z = mesh.translation.z + radius * sinf(point_light_angle);
+
+                vec3_t centroid = {
+                    .x = (vector_a.x + vector_b.x + vector_c.x) / 3.0f,
+                    .y = (vector_a.y + vector_b.y + vector_c.y) / 3.0f,
+                    .z = (vector_a.z + vector_b.z + vector_c.z) / 3.0f
+                };
+                vec3_t to_light = vec3_sub(point_light.position, centroid);
+                vec3_normalize(&to_light);
+                float light_intensity = vec3_dot(normal, to_light);
+                shaded_color = light_apply_intensity(
+                    mesh_face.color,
+                    light_intensity
+                );   
+
+            }
+                
+
             case LIGHT_NONE:
                 break;
         }
