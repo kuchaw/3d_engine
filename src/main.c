@@ -8,6 +8,7 @@
 #include "mesh.h"
 #include "array.h"
 #include "matrix.h"
+#include "light.h"
 
 triangle_t* triangles_to_render = NULL; 
 
@@ -16,6 +17,9 @@ float fov_factor = 600;
 vec3_t camera_position = { 0, 0, 0};
 mat4_t proj_matrix;
 int previous_frame_time = 0;
+light_t light = {
+    .direction = {0, 0, 1}
+};
 
 
 
@@ -107,6 +111,8 @@ void process_input(void){
 void update(void){
     //define el tiempo del delay, time_to_wait es 
     int time_to_wait = FRAME_TARGET_TIME - (SDL_GetTicks() - previous_frame_time);
+
+
     
     if (time_to_wait > 0 && time_to_wait <= FRAME_TARGET_TIME){
         SDL_Delay(time_to_wait);
@@ -141,10 +147,8 @@ void update(void){
         face_vertices[0] = mesh.vertices[mesh_face.a-1];
         face_vertices[1] = mesh.vertices[mesh_face.b-1];
         face_vertices[2] = mesh.vertices[mesh_face.c-1];
-
-        
-
         vec4_t transformed_vertices[3];
+
 
         for (int j = 0; j < 3; j++){
             vec4_t transformed_vertex = vec4_from_vec3(face_vertices[j]);
@@ -178,6 +182,15 @@ void update(void){
             transformed_vertices[j] = transformed_vertex;
 
         }
+
+        vec3_t vector_a = vec3_from_vec4(transformed_vertices[0]);
+        vec3_t vector_b = vec3_from_vec4(transformed_vertices[1]);
+        vec3_t vector_c = vec3_from_vec4(transformed_vertices[2]);
+        vec3_t vector_ab = vec3_sub(vector_b, vector_a);
+        vec3_t vector_ac = vec3_sub(vector_c , vector_a);
+        vec3_t normal = vec3_cross(vector_ab, vector_ac);
+        vec3_normalize(&normal);
+
     if (cull_method == CULL_BACKFACE) {
         vec3_t vector_a = vec3_from_vec4(transformed_vertices[0]);
         vec3_t vector_b = vec3_from_vec4(transformed_vertices[1]);
@@ -207,7 +220,6 @@ void update(void){
     }
 
 
-
     vec4_t projected_points[3];
         
         //loop all three vertices to perform projection
@@ -230,6 +242,9 @@ void update(void){
 
     //calculate the average  depth of each face based on the z values of the vertceies
     float avg_depth = (transformed_vertices[0].z + transformed_vertices[1].z  + transformed_vertices[2].z) / 3;
+
+    //float light_intensity = ;
+    //uint32_t shaded_color = ;
 
     triangle_t projected_triangle = {
         .points = {
