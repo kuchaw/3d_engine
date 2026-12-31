@@ -98,6 +98,12 @@ void process_input(void){
                 cull_method = CULL_BACKFACE;
             if (event.key.keysym.sym == SDLK_d)
                 cull_method = CULL_NONE;
+            if (event.key.keysym.sym == SDLK_5)
+                light_method = LIGHT_DIRECTIONAL;
+            if (event.key.keysym.sym == SDLK_6)
+                light_method = LIGHT_POINT;
+            if (event.key.keysym.sym == SDLK_7)
+                light_method = LIGHT_NONE;
             break;
     }
 
@@ -128,9 +134,10 @@ void update(void){
     mesh.rotation.y += .01;
     mesh.rotation.z += .01;
 
-    mesh.scale.x += 0.002;
-    mesh.scale.y += 0.001;
-    mesh.translation.x += 0.01;
+    mesh.scale.x += 0.00;
+    mesh.scale.y += 0.00;
+    mesh.translation.x += 0.0;
+    mesh.translation.y += 0.0;
     mesh.translation.z = 5.0;
 
     mat4_t scale_matrix = mat4_make_scale(mesh.scale.x, mesh.scale.y, mesh.scale.z);
@@ -140,6 +147,10 @@ void update(void){
     mat4_t rotation_matrix_z = mat4_make_rotation_z(mesh.rotation.z);
 
     int num_faces = array_length(mesh.faces);
+
+    if(light_method == LIGHT_POINT){
+        //incrementar el angulo de rotacion de luz
+    }
 
     for (int i = 0; i < num_faces; i++){
         face_t mesh_face = mesh.faces[i];
@@ -191,6 +202,25 @@ void update(void){
         vec3_t normal = vec3_cross(vector_ab, vector_ac);
         vec3_normalize(&normal);
 
+        float light_intensity = 1.0f;
+
+        switch (light_method) {
+            case LIGHT_DIRECTIONAL:
+                // Calcular intensidad direccional
+                break;
+
+            case LIGHT_POINT:
+                // Calcular intensidad puntual
+                break;
+
+            case LIGHT_NONE:
+                break;
+        }
+
+        uint32_t shaded_color = light_apply_intensity(
+            mesh_face.color,
+            light_intensity
+        );
     if (cull_method == CULL_BACKFACE) {
         vec3_t vector_a = vec3_from_vec4(transformed_vertices[0]);
         vec3_t vector_b = vec3_from_vec4(transformed_vertices[1]);
@@ -210,7 +240,7 @@ void update(void){
         vec3_t normal = vec3_cross(vector_ab, vector_ac);
         vec3_normalize(&normal);
 
-            //calculate how aling is the normal with the camera with the dot product
+        //calculate how aling is the normal with the camera with the dot product
 
         float dot_normal_camera = vec3_dot(normal, camera_ray); 
 
@@ -243,8 +273,8 @@ void update(void){
     //calculate the average  depth of each face based on the z values of the vertceies
     float avg_depth = (transformed_vertices[0].z + transformed_vertices[1].z  + transformed_vertices[2].z) / 3;
 
-    //float light_intensity = ;
-    //uint32_t shaded_color = ;
+    float light_intensity = -vec3_dot(normal, light.direction);
+    uint32_t shaded_color = light_apply_intensity(mesh_face.color, light_intensity);
 
     triangle_t projected_triangle = {
         .points = {
@@ -252,7 +282,7 @@ void update(void){
             {projected_points[1].x, projected_points[1].y},
             {projected_points[2].x, projected_points[2].y},
         },
-        .color = mesh_face.color,
+        .color = shaded_color,
         .avg_depth = avg_depth
     };
 

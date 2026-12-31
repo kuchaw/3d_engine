@@ -20,3 +20,5 @@ uint32_t light_apply_intensity(uint32_t color, float intensity) {
 
     return alpha | (red << 16) | (green << 8) | blue;
 }
+
+enum light_method light_method = LIGHT_DIRECTIONAL;
